@@ -1,0 +1,125 @@
+table Fato_Capacidade
+	lineageTag: 5218fc7c-7a81-45d0-91a2-c26b7cd803dc
+
+	column Inicio_Semana
+		dataType: dateTime
+		formatString: d" de "mmmm" de "yyyy
+		lineageTag: 29285ad8-070a-4535-a17e-fe27909ccd1f
+		summarizeBy: none
+		sourceColumn: Inicio_Semana
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Filial
+		dataType: string
+		lineageTag: 08aa08ef-3afd-4d33-bdd0-3aa19880a18d
+		summarizeBy: none
+		sourceColumn: Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume_Previsto_Filial
+		dataType: double
+		lineageTag: 87713663-1601-4fa8-82ca-9149d15093ed
+		summarizeBy: sum
+		sourceColumn: Volume_Previsto_Filial
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Produtividade_Referencia
+		dataType: double
+		lineageTag: b988e482-7a56-483b-bd4f-d28ab15815ad
+		summarizeBy: sum
+		sourceColumn: Produtividade_Referencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Mes_HC_Referencia
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ed6fff19-fa56-489c-ad13-cede72e7e84c
+		summarizeBy: none
+		sourceColumn: Mes_HC_Referencia
+
+		variation Variation
+			isDefault
+			relationship: 5dbc358a-0a7c-4c7a-9fb7-4bebba8eeb3c
+			defaultHierarchy: LocalDateTable_253cdcc4-ec6c-49d6-a733-ad9ae81dde25.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column HC_Atual_Referencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 13ef9b85-324c-46e8-9a55-d82639258438
+		summarizeBy: sum
+		sourceColumn: HC_Atual_Referencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column HC_Necessario
+		dataType: int64
+		formatString: 0
+		lineageTag: 3cb12cc6-90c9-4d90-a7a3-4baff64a0b1c
+		summarizeBy: sum
+		sourceColumn: HC_Necessario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gap_HC
+		dataType: int64
+		formatString: 0
+		lineageTag: b47547fd-fd25-4b1f-814c-5eb2edacdb75
+		summarizeBy: sum
+		sourceColumn: Gap_HC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Deficit_Pessoas
+		dataType: int64
+		formatString: 0
+		lineageTag: 6778ed76-cf0d-4b4f-8682-77ede3fce0d6
+		summarizeBy: sum
+		sourceColumn: Deficit_Pessoas
+
+		annotation SummarizationSetBy = Automatic
+
+	column Capacity_Risk
+		dataType: string
+		lineageTag: 4d156e0d-85fa-4d1b-b137-b8ed1d0e5d7d
+		summarizeBy: none
+		sourceColumn: Capacity_Risk
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Capacidade = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(pProjectRoot & "\outputs\capacity_planning.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Mes_HC_Referencia", type date}, {"Inicio_Semana", type date}}),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Tipo Alterado",".",",",Replacer.ReplaceText,{"Volume_Previsto_Filial"}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Valor Substituído",{{"Volume_Previsto_Filial", type number}}),
+				    #"Valor Substituído1" = Table.ReplaceValue(#"Tipo Alterado1",".",",",Replacer.ReplaceText,{"Produtividade_Referencia"}),
+				    #"Valor Substituído2" = Table.ReplaceValue(#"Valor Substituído1",".",",",Replacer.ReplaceText,{"Gap_HC"}),
+				    #"Valor Substituído3" = Table.ReplaceValue(#"Valor Substituído2",".",",",Replacer.ReplaceText,{"HC_Atual_Referencia"}),
+				    #"Tipo Alterado3" = Table.TransformColumnTypes(#"Valor Substituído3",{{"HC_Atual_Referencia", Int64.Type}, {"HC_Necessario", Int64.Type}}),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Tipo Alterado3",{{"Produtividade_Referencia", type number}, {"HC_Atual_Referencia", Int64.Type}, {"HC_Necessario", Int64.Type}, {"Gap_HC", Int64.Type}, {"Deficit_Pessoas", Int64.Type}})
+				in
+				    #"Tipo Alterado2"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,201 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1034.9158505389835,
+            "y": 579.73211992141091
+          },
+          "nodeIndex": "Dim_Calendario",
+          "nodeLineageTag": "c99c4fd0-8a71-4766-9d2f-f6a143dc4b57",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 990.68010613512752,
+            "y": 1492.7914707982472
+          },
+          "nodeIndex": "Dim_Filial",
+          "nodeLineageTag": "3cbfb7dc-7d04-4937-b5bb-26a1f33a5e53",
+          "size": {
+            "height": 164.233074,
+            "width": 329.66429399999993
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1758.4094865520012,
+            "y": 1333.1562971846574
+          },
+          "nodeIndex": "Dim_Tipo_Carga",
+          "nodeLineageTag": "0fa2fbf5-8a35-4c8e-8ef7-30b876c781d0",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1445.5218353620007,
+            "y": 963.77882853264452
+          },
+          "nodeIndex": "Fato_Capacidade",
+          "nodeLineageTag": "5218fc7c-7a81-45d0-91a2-c26b7cd803dc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 677.132594,
+            "y": 939.359002921411
+          },
+          "nodeIndex": "Fato_Forecast",
+          "nodeLineageTag": "a12802f0-9886-46c0-87fd-fe7e370bece2",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1032.2467136798261,
+            "y": 1756.048623921411
+          },
+          "nodeIndex": "Fato_Headcount",
+          "nodeLineageTag": "fbb25229-55f6-4c36-bdce-cda8a2a31908",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1034.0009209923583,
+            "y": 1017.9762416760038
+          },
+          "nodeIndex": "Fato_Volume_Historico",
+          "nodeLineageTag": "02a1c076-b2fc-40a0-b851-16c91b123114",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 429.59222853898291,
+            "y": 571.76259222702765
+          },
+          "nodeIndex": "Feriados_Sazonalidade",
+          "nodeLineageTag": "38c80c5c-00c7-498d-8a69-0ca0df361175",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1505.9971285389834,
+            "y": 631.05712324868568
+          },
+          "nodeIndex": "Regra_Sazonalidade",
+          "nodeLineageTag": "e92560ad-afb3-47c5-82dd-28ab0ec47f98",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1612.8172580130183,
+            "y": 1026.9648491157941
+          },
+          "nodeIndex": "_Medidas",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1612.8172580130183,
+            "y": 1052.6117687686026
+          },
+          "nodeIndex": "Fato_Model_Metrics",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1612.8172580130183,
+            "y": 946.49446963658158
+          },
+          "nodeIndex": "Fato_Backtesting",
+          "nodeLineageTag": "ee5a58c7-61b6-42c7-9b28-fb5d528a10f5",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1612.8172580130183,
+            "y": 873.78890041776265
+          },
+          "nodeIndex": "Fato_Produtividade",
+          "nodeLineageTag": "576999c1-b6d9-473b-b928-244f46448222",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1612.8172580130183,
+            "y": 758.73054658953424
+          },
+          "nodeIndex": "_Text_for_visuals",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 56.447393005377734,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

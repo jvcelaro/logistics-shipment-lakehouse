@@ -1,0 +1,44 @@
+resources:
+  schemas:
+    logistics_schema:
+      name: ${var.schema}
+      catalog_name: ${var.catalog}
+      comment: Target schema for the logistics lakehouse portfolio example.
+      grants:
+        - principal: ${var.pipeline_run_as_principal}
+          privileges:
+            - USE_SCHEMA
+            - CREATE_TABLE
+            - CREATE_MATERIALIZED_VIEW
+      lifecycle:
+        prevent_destroy: true
+
+    logistics_monitoring_schema:
+      name: ${var.monitoring_schema}
+      catalog_name: ${var.catalog}
+      comment: Restricted schema for operational pipeline event logs.
+      grants:
+        - principal: ${var.pipeline_run_as_principal}
+          privileges:
+            - USE_SCHEMA
+            - CREATE_TABLE
+      lifecycle:
+        depends_on:
+          - resource: schemas.logistics_schema
+        prevent_destroy: true
+
+  volumes:
+    logistics_landing_volume:
+      name: landing
+      catalog_name: ${var.catalog}
+      schema_name: ${var.schema}
+      volume_type: MANAGED
+      comment: Landing area for synthetic shipment event files.
+      grants:
+        - principal: ${var.pipeline_run_as_principal}
+          privileges:
+            - READ_VOLUME
+      lifecycle:
+        depends_on:
+          - resource: schemas.logistics_schema
+        prevent_destroy: true

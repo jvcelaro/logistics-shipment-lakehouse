@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Logistics_Forecasting_Demo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "84e91f50-25cc-498e-99f2-562668543103"
+  }
+}

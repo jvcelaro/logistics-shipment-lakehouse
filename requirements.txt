@@ -1,0 +1,3 @@
+# Application dependencies are declared in pyproject.toml.
+# Install this project with: python -m pip install -e .
+-e .

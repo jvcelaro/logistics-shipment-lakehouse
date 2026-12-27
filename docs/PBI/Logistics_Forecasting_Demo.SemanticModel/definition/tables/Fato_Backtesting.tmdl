@@ -1,0 +1,86 @@
+table Fato_Backtesting
+	lineageTag: ee5a58c7-61b6-42c7-9b28-fb5d528a10f5
+
+	column Fold
+		dataType: int64
+		formatString: 0
+		lineageTag: dd9c4b9c-556b-49bb-bd18-301db1dd794c
+		summarizeBy: sum
+		sourceColumn: Fold
+
+		annotation SummarizationSetBy = Automatic
+
+	column Inicio_Semana
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f74d0a72-b0fb-4dde-bcdc-61d208049c4a
+		summarizeBy: none
+		sourceColumn: Inicio_Semana
+
+		variation Variation
+			isDefault
+			relationship: 2a512abf-e08d-4d76-b6c5-a717f4f81b7a
+			defaultHierarchy: LocalDateTable_cd793b85-9aa8-4637-82fc-a1246b84cac9.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Filial
+		dataType: string
+		lineageTag: beaa4166-94f5-4f8a-800b-e12a0b47d0d5
+		summarizeBy: none
+		sourceColumn: Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Carga
+		dataType: string
+		lineageTag: 5cc32f53-420f-493e-8273-052bcdb4d268
+		summarizeBy: none
+		sourceColumn: Tipo_Carga
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual
+		dataType: int64
+		formatString: 0
+		lineageTag: 3ad63e14-c5fa-4d30-820e-c5892df3b8db
+		summarizeBy: sum
+		sourceColumn: Actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column Prediction
+		dataType: int64
+		formatString: 0
+		lineageTag: b5e0bc67-d559-4fe5-a685-0d1ce240b068
+		summarizeBy: sum
+		sourceColumn: Prediction
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: 5efa9c01-364e-492f-8ea3-afe46ffa184d
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Backtesting = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(pProjectRoot & "\outputs\cv_predictions.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Cabeçalhos Promovidos",".",",",Replacer.ReplaceText,{"Prediction"}),
+				    #"Valor Substituído1" = Table.ReplaceValue(#"Valor Substituído",".",",",Replacer.ReplaceText,{"Actual"}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Valor Substituído1",{{"Fold", Int64.Type}, {"Inicio_Semana", type date}, {"Filial", type text}, {"Tipo_Carga", type text}, {"Actual", Int64.Type}, {"Prediction", Int64.Type}, {"Model", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

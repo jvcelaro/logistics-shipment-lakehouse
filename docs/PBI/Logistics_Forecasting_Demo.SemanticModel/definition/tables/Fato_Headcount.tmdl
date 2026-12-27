@@ -1,0 +1,58 @@
+table Fato_Headcount
+	lineageTag: fbb25229-55f6-4c36-bdce-cda8a2a31908
+
+	column Filial
+		dataType: string
+		lineageTag: 4582b387-a256-4889-a618-2a84f641c3e7
+		summarizeBy: none
+		sourceColumn: Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 35c75d89-51ea-4a3f-974d-78259e170f34
+		summarizeBy: none
+		sourceColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column HC_REAL
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f3f7b51-d80d-4824-a21d-20133dcd8e5a
+		summarizeBy: sum
+		sourceColumn: HC_REAL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Headcount = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(pProjectRoot & "\data\sample_data.xlsx"), null, true),
+				    HC_PESSOAS_MENSAL_Sheet = Fonte{[Item="HC_PESSOAS_MENSAL",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(HC_PESSOAS_MENSAL_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Filial", type text}, {"Pessoas_Janeiro_2026", Int64.Type}, {"Pessoas_Fevereiro_2026", Int64.Type}, {"Pessoas_Março_2026", Int64.Type}, {"Pessoas_Abril_2026", Int64.Type}, {"Pessoas_Maio_2026", Int64.Type}, {"Pessoas_Junho_2026", Int64.Type}, {"Pessoas_Julho_2026", Int64.Type}, {"Pessoas_Agosto_2026", Int64.Type}, {"Pessoas_Setembro_2026", Int64.Type}}),
+				    #"Outras Colunas Não Dinâmicas" = Table.UnpivotOtherColumns(#"Tipo Alterado", {"Filial"}, "Atributo", "Valor"),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Outras Colunas Não Dinâmicas",{{"Atributo", "Mes"}, {"Valor", "HC_REAL"}}),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Colunas Renomeadas","Pessoas_Janeiro_2026","01/01/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído1" = Table.ReplaceValue(#"Valor Substituído","Pessoas_Fevereiro_2026","01/02/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído2" = Table.ReplaceValue(#"Valor Substituído1","Pessoas_Março_2026","01/03/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído3" = Table.ReplaceValue(#"Valor Substituído2","Pessoas_Abril_2026","01/04/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído4" = Table.ReplaceValue(#"Valor Substituído3","Pessoas_Maio_2026","01/05/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído5" = Table.ReplaceValue(#"Valor Substituído4","Pessoas_Junho_2026","01/06/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído6" = Table.ReplaceValue(#"Valor Substituído5","Pessoas_Julho_2026","01/07/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído7" = Table.ReplaceValue(#"Valor Substituído6","Pessoas_Agosto_2026","01/08/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Valor Substituído8" = Table.ReplaceValue(#"Valor Substituído7","Pessoas_Setembro_2026","01/09/2026",Replacer.ReplaceText,{"Mes"}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Valor Substituído8",{{"Mes", type date}})
+				in
+				    #"Tipo Alterado1"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

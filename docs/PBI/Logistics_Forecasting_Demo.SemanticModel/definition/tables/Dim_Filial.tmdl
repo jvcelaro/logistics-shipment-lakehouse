@@ -1,0 +1,28 @@
+table Dim_Filial
+	lineageTag: 3cbfb7dc-7d04-4937-b5bb-26a1f33a5e53
+
+	column Filial
+		dataType: string
+		lineageTag: 686f603a-4e18-4840-9dcb-d41f58cde6f2
+		summarizeBy: none
+		sourceColumn: Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Filial = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(pProjectRoot & "\data\sample_data.xlsx"), null, true),
+				    #"VOLUMES SEMANA_Sheet" = Fonte{[Item="VOLUMES SEMANA",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"VOLUMES SEMANA_Sheet", [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Inicio_Semana", type date}, {"Filial", type text}, {"Tipo_Carga", type text}, {"Volume", Int64.Type}}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Tipo Alterado", {"Filial"}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Duplicatas Removidas",{"Inicio_Semana", "Tipo_Carga", "Volume"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

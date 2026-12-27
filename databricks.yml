@@ -1,0 +1,25 @@
+bundle:
+  name: logistics_capacity_forecast
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Existing Unity Catalog catalog used by this deployment target. Supply explicitly for each target.
+  schema:
+    description: Unity Catalog schema managed by this bundle for the selected target. Supply explicitly for each target.
+  monitoring_schema:
+    description: Restricted Unity Catalog schema managed by this bundle for pipeline event logs. Supply explicitly for each target.
+  pipeline_run_as_principal:
+    description: Application ID of the service principal that owns job and pipeline execution for this target.
+  failure_notification_email:
+    description: Explicit email address for job failure notifications in this target.
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production

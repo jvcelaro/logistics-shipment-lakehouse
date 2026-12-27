@@ -1,0 +1,58 @@
+table Feriados_Sazonalidade
+	lineageTag: 38c80c5c-00c7-498d-8a69-0ca0df361175
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5405f5ff-ec64-4baa-955c-3ce8657633d7
+		summarizeBy: none
+		sourceColumn: Data
+
+		variation Variation
+			isDefault
+			relationship: 873d8e51-e450-44dc-8c8d-178470ea602f
+			defaultHierarchy: LocalDateTable_d7335c05-eca0-49d2-95c2-364cd6fb45b9.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Feriado
+		dataType: string
+		lineageTag: 2a18c8eb-f63c-41a1-86f6-26b975262404
+		summarizeBy: none
+		sourceColumn: Feriado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column3
+		dataType: string
+		lineageTag: e62f3dc2-bfb6-4f4d-b0c0-42a49ac17677
+		summarizeBy: none
+		sourceColumn: Column3
+
+		annotation SummarizationSetBy = Automatic
+
+	column '1. Medicamentos'
+		dataType: string
+		lineageTag: 2df8b6cb-0805-45bc-9266-4af74c6941d4
+		summarizeBy: none
+		sourceColumn: 1. Medicamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Feriados_Sazonalidade = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(pProjectRoot & "\data\sample_data.xlsx"), null, true),
+				    Feriados_Sazonalidade_Sheet = Fonte{[Item="Feriados_Sazonalidade",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Feriados_Sazonalidade_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Data", type date}, {"Feriado", type text}, {"Column3", type any}, {"1. Medicamentos", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

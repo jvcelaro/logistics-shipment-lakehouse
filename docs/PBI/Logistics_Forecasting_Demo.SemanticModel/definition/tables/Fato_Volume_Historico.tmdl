@@ -1,0 +1,54 @@
+table Fato_Volume_Historico
+	lineageTag: 02a1c076-b2fc-40a0-b851-16c91b123114
+
+	column Inicio_Semana
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c605452a-7bb7-4cfb-96c5-d8496f7f0784
+		summarizeBy: none
+		sourceColumn: Inicio_Semana
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Filial
+		dataType: string
+		lineageTag: ad74f823-0a4d-415a-ae7a-62765ab6081d
+		summarizeBy: none
+		sourceColumn: Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Carga
+		dataType: string
+		lineageTag: c1a87181-74a6-4b80-b46e-380676252c73
+		summarizeBy: none
+		sourceColumn: Tipo_Carga
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume
+		dataType: int64
+		formatString: 0
+		lineageTag: a4157574-0d60-42de-8207-c0d1ccde39f9
+		summarizeBy: sum
+		sourceColumn: Volume
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Volume_Historico = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(pProjectRoot & "\data\sample_data.xlsx"), null, true),
+				    #"VOLUMES SEMANA_Sheet" = Fonte{[Item="VOLUMES SEMANA",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"VOLUMES SEMANA_Sheet", [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Inicio_Semana", type date}, {"Filial", type text}, {"Tipo_Carga", type text}, {"Volume", Int64.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,60 @@
+name: Databricks bundle validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: databricks-dev-bundle-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate dev bundle configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: databricks-dev
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+      BUNDLE_VAR_catalog: ${{ vars.CATALOG }}
+      BUNDLE_VAR_schema: ${{ vars.SCHEMA }}
+      BUNDLE_VAR_monitoring_schema: ${{ vars.MONITORING_SCHEMA }}
+      BUNDLE_VAR_pipeline_run_as_principal: ${{ vars.PIPELINE_RUN_AS_PRINCIPAL }}
+      BUNDLE_VAR_failure_notification_email: ${{ vars.FAILURE_NOTIFICATION_EMAIL }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@29d6ef6fff8633171b332ddf59dcf0989cb3c42f # v1.33.0
+
+      - name: Show CLI version
+        run: databricks version
+
+      - name: Check workspace and bundle variables
+        shell: bash
+        run: |
+          required_vars=(
+            DATABRICKS_HOST
+            DATABRICKS_CLIENT_ID
+            BUNDLE_VAR_catalog
+            BUNDLE_VAR_schema
+            BUNDLE_VAR_monitoring_schema
+            BUNDLE_VAR_pipeline_run_as_principal
+            BUNDLE_VAR_failure_notification_email
+          )
+          for variable_name in "${required_vars[@]}"; do
+            if [[ -z "${!variable_name:-}" ]]; then
+              echo "::error::Required GitHub Environment variable ${variable_name} is missing."
+              exit 1
+            fi
+          done
+
+      - name: Validate development bundle
+        run: databricks bundle validate -t dev

@@ -1,0 +1,17 @@
+table Dim_Mes
+	lineageTag: a12c82e7-a742-4e24-9d70-cb0e2b3d9d51
+
+	column Mes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 23c6cf14-578c-4bb9-8fe7-ff45f77d7101
+		summarizeBy: none
+		sourceColumn: [Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Mes = calculated
+		mode: import
+		source = DISTINCT(SELECTCOLUMNS('Dim_Calendario', "Mes", 'Dim_Calendario'[AnoMes]))
+
+	annotation PBI_ResultType = Table

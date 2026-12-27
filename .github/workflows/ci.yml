@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Python 3.12 quality checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          version: "0.12.13"
+          require-checksums: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Check lockfile
+        run: uv lock --check
+
+      - name: Lint
+        run: uv run --locked ruff check .
+
+      - name: Run tests
+        run: uv run --locked pytest -q
+
+      - name: Compile Python sources
+        run: uv run --locked python -m compileall -q src forecast_capacity.py main.py
+
+      # uv is pinned to 0.12.13, the exact version verified with this project locally.
+      # Bundle/workspace validation stays outside basic CI until workspace auth is configured.
+      # This workflow does not deploy Databricks resources or use workspace secrets.

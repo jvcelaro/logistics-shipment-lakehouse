@@ -1,0 +1,79 @@
+table Fato_Model_Metrics
+	lineageTag: 4ec4145d-94fa-43f3-b420-7e92feed7a30
+
+	column Model
+		dataType: string
+		lineageTag: 0fab04ab-a972-4d9c-83b1-d62b36db24da
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAE
+		dataType: double
+		lineageTag: 4e87bbfc-5ba1-4c7c-a949-8fb5632c2d2b
+		summarizeBy: none
+		sourceColumn: MAE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MAPE
+		dataType: double
+		lineageTag: 882ebd3b-3685-48ba-a00d-cb9a9ddc3965
+		summarizeBy: none
+		sourceColumn: MAPE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RMSE
+		dataType: double
+		lineageTag: ccc9bb82-6a37-479b-9750-60627e6d1e90
+		summarizeBy: none
+		sourceColumn: RMSE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WAPE
+		dataType: double
+		lineageTag: fd383a58-d126-4bcd-99b5-acf5a77f6ca5
+		summarizeBy: none
+		sourceColumn: WAPE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column N
+		dataType: string
+		lineageTag: 6ec46782-2b9f-40e5-8e7b-8c09871b6888
+		summarizeBy: none
+		sourceColumn: N
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Model_Metrics = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(pProjectRoot & "\outputs\cv_metrics.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Cabeçalhos Promovidos",".",",",Replacer.ReplaceText,{"MAE"}),
+				    #"Valor Substituído1" = Table.ReplaceValue(#"Valor Substituído",".",",",Replacer.ReplaceText,{"MAPE"}),
+				    #"Valor Substituído2" = Table.ReplaceValue(#"Valor Substituído1",".",",",Replacer.ReplaceText,{"RMSE"}),
+				    #"Valor Substituído3" = Table.ReplaceValue(#"Valor Substituído2",".",",",Replacer.ReplaceText,{"WAPE"}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Valor Substituído3",{{"MAE", type number}, {"MAPE", type number}, {"RMSE", type number}, {"WAPE", type number}})
+				in
+				    #"Tipo Alterado"
+
+	changedProperty = Name
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

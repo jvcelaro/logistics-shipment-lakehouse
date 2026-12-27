@@ -1,0 +1,23 @@
+﻿# Private/local source workbooks; the reviewed synthetic demo is allowlisted below.
+/input/
+*.xlsx
+!/data/sample_data.xlsx
+
+# Generated results and local Power BI state.
+/outputs/
+**/.pbi/
+
+# Local secrets and Python artifacts.
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+build/
+dist/

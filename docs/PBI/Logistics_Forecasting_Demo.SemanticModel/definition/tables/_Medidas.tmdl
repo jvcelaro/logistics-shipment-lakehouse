@@ -1,0 +1,218 @@
+table _Medidas
+	lineageTag: 01363e09-4926-48bf-baf6-8ef7d6f4cfb1
+
+	measure 'Volume Histórico' =
+			
+			SUM(Fato_Volume_Historico[Volume])
+		formatString: 0
+		lineageTag: 60fa92a8-b45d-416c-969d-35ef262df5ab
+
+	measure 'Volume Médio Semanal' =
+			
+			AVERAGEX(
+			    VALUES(Fato_Volume_Historico[Inicio_Semana]),
+			    CALCULATE([Volume Histórico])
+			)
+		lineageTag: fade5947-1895-41e7-ac3c-da78019730ea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Forecast Total' = ```
+			
+			SUM(Fato_Forecast[Volume_Previsto])
+			
+			```
+		lineageTag: c09e6374-752a-4a57-8ec1-6af4af40e39d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Volume Previsto Filial' = ```
+			
+			SUM(Fato_Capacidade[Volume_Previsto_Filial])
+			
+			```
+		lineageTag: 8d05e644-0f6a-4cc7-b7f9-a7d91194fa5e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'HC Atual' =
+			
+			VAR UltimoMesFilial =
+			    CALCULATE(
+			        MAX(Fato_Headcount[Mes]),
+			        ALLEXCEPT(
+			            Fato_Headcount,
+			            Fato_Headcount[Filial]
+			        )
+			    )
+			
+			RETURN
+			    CALCULATE(
+			        MAX(Fato_Headcount[HC_Real]),
+			        Fato_Headcount[Mes] = UltimoMesFilial
+			    )
+		formatString: 0
+		lineageTag: fbfb3b4d-3fa3-4629-a76d-55a0d75b6e9a
+
+	measure 'HC Necessário Próximo Mês' =
+			
+			VAR UltimoMesReal =
+			    CALCULATE(
+			        MAX(Fato_Headcount[Mes]),
+			        ALL(Fato_Headcount)
+			    )
+			
+			VAR ProximoMes =
+			    EDATE(UltimoMesReal, 1)
+			
+			RETURN
+			    CALCULATE(
+			        MAX(Fato_Capacidade[HC_Necessario]),
+			        YEAR(Fato_Capacidade[Inicio_Semana]) = YEAR(ProximoMes),
+			        MONTH(Fato_Capacidade[Inicio_Semana]) = MONTH(ProximoMes)
+			    )
+		formatString: 0
+		lineageTag: 9427515e-df10-46dd-ac04-6f0f80e453ff
+
+	measure 'Déficit Pessoas' = ```
+			
+			MAX(Fato_Capacidade[Deficit_Pessoas])
+			
+			```
+		formatString: 0
+		lineageTag: e3e8ccd8-1f08-4c98-a2ac-4c1e026fb9f6
+
+	measure 'Capacity Gap' = ```
+			
+			MAX(Fato_Capacidade[Gap_HC])
+			
+			```
+		formatString: 0
+		lineageTag: e65201b1-eca6-43db-988e-5ab828c91e0e
+
+	measure 'Produtividade Média' = ```
+			
+			AVERAGE(Fato_Produtividade[Produtividade])
+			
+			```
+		lineageTag: ab466da4-a410-4bc3-93ae-9f2d2cb7a34b
+
+	measure 'MAPE Modelo' = ```
+			
+			CALCULATE(
+			    MIN(Fato_Model_Metrics[MAPE]),
+			    Fato_Model_Metrics[Model] = "XGBoost"
+			)
+			
+			```
+		formatString: 0.0"%"
+		lineageTag: a9833921-f073-4e2b-85e9-47614ed7f343
+
+	measure 'WAPE Modelo' = ```
+			
+			CALCULATE(
+			    MIN(Fato_Model_Metrics[WAPE]),
+			    Fato_Model_Metrics[Model] = "XGBoost"
+			)
+			
+			```
+		lineageTag: 26c6e819-63f8-422f-8419-5cee1a0076db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Erro Absoluto' = ```
+			
+			SUMX(
+			    Fato_Backtesting,
+			    ABS(Fato_Backtesting[Actual] - Fato_Backtesting[Prediction])
+			)
+			
+			```
+		lineageTag: c3c69be3-23ab-4068-aa2e-3ad3a287f95c
+
+	measure 'Volume Real Backtest' = ```
+			
+			SUM(Fato_Backtesting[Actual])
+			
+			```
+		lineageTag: 618353bc-5d99-4874-a03d-ea846f0c2a8a
+
+	measure 'Volume Previsto Backtest' = ```
+			
+			SUM(Fato_Backtesting[Prediction])
+			
+			```
+		lineageTag: 6bf67b76-9f71-4518-897f-d388dd646ba5
+
+	measure 'Crescimento Média Semanal' =
+			
+			VAR MediaJaneiro =
+			    CALCULATE(
+			        [Volume Médio Semanal],
+			        Dim_Calendario[Ano] = 2026,
+			        Dim_Calendario[MesNumero] = 1
+			    )
+			
+			VAR MediaSetembro =
+			    CALCULATE(
+			        [Volume Médio Semanal],
+			        Dim_Calendario[Ano] = 2026,
+			        Dim_Calendario[MesNumero] = 9
+			    )
+			
+			RETURN
+			    DIVIDE(
+			        MediaSetembro - MediaJaneiro,
+			        MediaJaneiro
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d7b12bc2-5df1-4bad-ba1d-91ef503e5dfa
+
+	measure 'Maior Filial' =
+			
+			VAR RankTable =
+			    ADDCOLUMNS(
+			        VALUES(Dim_Filial[Filial]),
+			        "@Vol", CALCULATE([Volume Histórico])
+			    )
+			RETURN
+			    MAXX(TOPN(1, RankTable, [@Vol], DESC), Dim_Filial[Filial])
+		lineageTag: 3a1f9c2e-4b7d-4e91-9c8a-2d6f5e8b1a04
+
+	measure 'Maior Tipo de Carga' =
+			
+			VAR RankTable =
+			    ADDCOLUMNS(
+			        VALUES(Dim_Tipo_Carga[Tipo_Carga]),
+			        "@Vol", CALCULATE([Volume Histórico])
+			    )
+			RETURN
+			    MAXX(TOPN(1, RankTable, [@Vol], DESC), Dim_Tipo_Carga[Tipo_Carga])
+		lineageTag: 7e2b4a1c-8f3d-4a6e-b1c9-5e7d9a2f3b16
+
+	measure 'Filial Maior Deficit' = VAR RankTable = ADDCOLUMNS(VALUES(Dim_Filial[Filial]), "@D", CALCULATE([Déficit Pessoas])) RETURN MAXX(TOPN(1, RankTable, [@D], DESC), Dim_Filial[Filial])
+		lineageTag: 16ce0a28-f8a7-48ba-8565-755b4c59f2b3
+
+	measure 'Filial Maior HC Necessario' = VAR RankTable = ADDCOLUMNS(VALUES(Dim_Filial[Filial]), "@H", CALCULATE([HC Necessário Próximo Mês])) RETURN MAXX(TOPN(1, RankTable, [@H], DESC), Dim_Filial[Filial])
+		lineageTag: 7b173dfc-7b6a-4a86-9034-4a94d6eac142
+
+	column Column
+		formatString: 0
+		lineageTag: 2a45b88a-fb70-49c0-8e22-c595f91deada
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = calculated
+		mode: import
+		source =
+				
+				ROW(
+				    "Column",
+				    BLANK()
+				)
+
+	annotation PBI_Id = ca82a1b9370b4de5bb9a32ba21e910c2
+

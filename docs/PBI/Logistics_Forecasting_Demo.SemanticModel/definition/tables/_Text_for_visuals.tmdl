@@ -1,0 +1,23 @@
+table _Text_for_visuals
+	lineageTag: 3489318e-1121-44d6-972d-71357238f369
+
+	column 'Total de volumes'
+		formatString: 0
+		lineageTag: 925cd9e6-e2d7-4de7-902c-bebab214476d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Total de volumes]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Text_for_visuals = calculated
+		mode: import
+		source =
+				
+				ROW(
+				    "Total de volumes",
+				    BLANK()
+				)
+
+	annotation PBI_Id = 9b080fe628c94028ac0f850d4bb56935
+

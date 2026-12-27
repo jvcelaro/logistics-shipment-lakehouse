@@ -1,0 +1,184 @@
+table Regra_Sazonalidade
+	lineageTag: e92560ad-afb3-47c5-82dd-28ab0ec47f98
+
+	column Tipo_Carga
+		dataType: string
+		lineageTag: 5d6a8073-7de2-40f8-b9a9-787c4cc07d98
+		summarizeBy: none
+		sourceColumn: Tipo_Carga
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesNumero
+		dataType: int64
+		formatString: 0
+		lineageTag: 22b9c0bc-b915-4b68-bd39-a0b4455f272a
+		summarizeBy: sum
+		sourceColumn: MesNumero
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: string
+		lineageTag: 2b60aa02-b5f3-41be-855e-de6a789ecf5d
+		summarizeBy: none
+		sourceColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Evento
+		dataType: string
+		lineageTag: 349ef058-976f-429b-8f7e-9c2c81c308d6
+		summarizeBy: none
+		sourceColumn: Evento
+
+		annotation SummarizationSetBy = Automatic
+
+	column Impacto
+		dataType: string
+		lineageTag: 2cce22a9-fdcf-4ea7-8543-d2bd5dbedd31
+		summarizeBy: none
+		sourceColumn: Impacto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Impacto_Score
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d64f087-9225-4dca-9d75-6bd355aa4a99
+		summarizeBy: sum
+		sourceColumn: Impacto_Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column Descricao_Regra
+		dataType: string
+		lineageTag: 18eb8ee8-685a-4ea9-b9c3-2665e2fbddef
+		summarizeBy: none
+		sourceColumn: Descricao_Regra
+
+		annotation SummarizationSetBy = Automatic
+
+	column Chave_Tipo_Mes
+		dataType: string
+		lineageTag: 684f97e3-5204-4ea7-a660-44a42c3f84f0
+		summarizeBy: none
+		sourceColumn: Chave_Tipo_Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Carga_Icone = SWITCH(Regra_Sazonalidade[Tipo_Carga], "BRINQUEDOS", "Brinquedos", "MEDICAMENTO", "Medicamento", "AUTOMOBILÍSTICO", "Automobilístico", Regra_Sazonalidade[Tipo_Carga])
+		dataType: string
+		lineageTag: 0d78efa0-0390-4f54-9133-25943b363c32
+		summarizeBy: none
+
+	partition Regra_Sazonalidade = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [
+				            Tipo_Carga = text,
+				            MesNumero = Int64.Type,
+				            Mes = text,
+				            Evento = text,
+				            Impacto = text,
+				            Impacto_Score = Int64.Type,
+				            Descricao_Regra = text
+				        ],
+				        {
+				            {
+				                "MEDICAMENTO",
+				                10,
+				                "Outubro",
+				                "Clima seco e pólen",
+				                "Alta",
+				                1,
+				                "Alta demanda por antialérgicos (clima seco e pólen)."
+				            },
+				
+				            {
+				                "MEDICAMENTO",
+				                11,
+				                "Novembro",
+				                "Verão e férias",
+				                "Alta",
+				                1,
+				                "Alta demanda por protetores solares, repelentes e hidratantes devido ao verão e férias."
+				            },
+				
+				            {
+				                "MEDICAMENTO",
+				                12,
+				                "Dezembro",
+				                "Verão e férias",
+				                "Alta",
+				                1,
+				                "Alta demanda por protetores solares, repelentes e hidratantes devido ao verão e férias."
+				            },
+				
+				            {
+				                "AUTOMOBILÍSTICO",
+				                10,
+				                "Outubro",
+				                "Espera pela virada ano-modelo",
+				                "Baixa",
+				                -1,
+				                "Queda nas vendas (impacto da espera pela virada ano-modelo)."
+				            },
+				
+				            {
+				                "AUTOMOBILÍSTICO",
+				                12,
+				                "Dezembro",
+				                "Promoções e virada do ano",
+				                "Alta",
+				                1,
+				                "Forte movimento por promoções e descontos para limpar estoque antes da virada do ano. Consumidores usam 13º salário para trocar de carro."
+				            },
+				
+				            {
+				                "BRINQUEDOS",
+				                10,
+				                "Outubro",
+				                "Dia das Crianças",
+				                "Alta",
+				                1,
+				                "Dia das crianças com grande aumento."
+				            },
+				
+				            {
+				                "BRINQUEDOS",
+				                11,
+				                "Novembro",
+				                "Natal",
+				                "Muito Alta",
+				                2,
+				                "Natal é o maior pico do ano (vendas podem subir mais de 50%)."
+				            },
+				
+				            {
+				                "BRINQUEDOS",
+				                12,
+				                "Dezembro",
+				                "Natal",
+				                "Muito Alta",
+				                2,
+				                "Natal é o maior pico do ano (vendas podem subir mais de 50%)."
+				            }
+				        }
+				    ),
+				
+				    AddChaveTipoMes = Table.AddColumn(
+				        Fonte,
+				        "Chave_Tipo_Mes",
+				        each [Tipo_Carga] & "|" & Text.PadStart(Text.From([MesNumero]), 2, "0"),
+				        type text
+				    )
+				in
+				    AddChaveTipoMes
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

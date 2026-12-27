@@ -1,0 +1,85 @@
+table Fato_Produtividade
+	lineageTag: 576999c1-b6d9-473b-b928-244f46448222
+
+	column Inicio_Semana
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9e1feac9-7422-47b4-81c0-561a4f44c478
+		summarizeBy: none
+		sourceColumn: Inicio_Semana
+
+		variation Variation
+			isDefault
+			relationship: 0431f07f-1467-499b-9c81-f7c05878d46b
+			defaultHierarchy: LocalDateTable_e66e3d86-cc5a-4680-90ac-c03022d5ca9f.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Filial
+		dataType: string
+		lineageTag: 09b6bce8-f834-4957-a802-e2bd23340cd9
+		summarizeBy: none
+		sourceColumn: Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume_Semanal_Filial
+		dataType: int64
+		formatString: 0
+		lineageTag: 67c5da69-b85e-4766-bf7a-f5c12175f08b
+		summarizeBy: sum
+		sourceColumn: Volume_Semanal_Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b379dd1f-e886-432e-87c2-cc001115dced
+		summarizeBy: none
+		sourceColumn: Month
+
+		variation Variation
+			isDefault
+			relationship: f5c13649-370f-4a97-9550-408275d2b3ec
+			defaultHierarchy: LocalDateTable_36fb337c-6c47-46da-bb63-ec830e5bf001.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Headcount
+		dataType: int64
+		formatString: 0
+		lineageTag: 2446f97f-40b3-45d6-aacb-eca7fe2ab1f3
+		summarizeBy: sum
+		sourceColumn: Headcount
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produtividade
+		dataType: int64
+		formatString: 0
+		lineageTag: 2233ae15-a95f-4014-a7ab-712990b563a4
+		summarizeBy: sum
+		sourceColumn: Produtividade
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Produtividade = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(pProjectRoot & "\outputs\historical_productivity.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Cabeçalhos Promovidos",".",",",Replacer.ReplaceText,{"Produtividade"}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Valor Substituído",{{"Inicio_Semana", type date}, {"Filial", type text}, {"Volume_Semanal_Filial", Int64.Type}, {"Month", type date}, {"Headcount", Int64.Type}, {"Produtividade", Int64.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

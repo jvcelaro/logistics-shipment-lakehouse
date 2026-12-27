@@ -1,0 +1,67 @@
+table Fato_Forecast
+	lineageTag: a12802f0-9886-46c0-87fd-fe7e370bece2
+
+	column Inicio_Semana
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 335a313d-8aad-4546-8a9b-f1e27a8ef74f
+		summarizeBy: none
+		sourceColumn: Inicio_Semana
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Filial
+		dataType: string
+		lineageTag: 973bba2e-df57-4635-9a08-721f1499c620
+		summarizeBy: none
+		sourceColumn: Filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Carga
+		dataType: string
+		lineageTag: 76bbd7f9-e7c0-4863-a808-964b2bab8f74
+		summarizeBy: none
+		sourceColumn: Tipo_Carga
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume_Previsto
+		dataType: double
+		lineageTag: f580f376-22ad-42ba-bb65-f3d942dba251
+		summarizeBy: sum
+		sourceColumn: Volume_Previsto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Volume_Real
+		dataType: string
+		lineageTag: 459fa98e-354c-4c17-b9c1-3031ea70284e
+		summarizeBy: none
+		sourceColumn: Volume_Real
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Forecast = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(pProjectRoot & "\outputs\forecast_filial_tipo.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Inicio_Semana", type date}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Forecast_Naive_Last", "Forecast_Naive_Lag4", "Forecast_Holt"}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Colunas Removidas",{{"Forecast_XGBoost", "Volume_Previsto"}}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Colunas Renomeadas", "Volume_Real", each ""),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Personalização Adicionada",".",",",Replacer.ReplaceText,{"Volume_Previsto"}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Valor Substituído",{{"Volume_Previsto", type number}})
+				in
+				    #"Tipo Alterado1"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

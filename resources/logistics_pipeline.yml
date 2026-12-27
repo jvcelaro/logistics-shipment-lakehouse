@@ -1,0 +1,25 @@
+resources:
+  pipelines:
+    logistics_lakehouse_pipeline:
+      name: ${bundle.target}-logistics-lakehouse-pipeline
+      lifecycle:
+        depends_on:
+          - resource: schemas.logistics_schema
+          - resource: schemas.logistics_monitoring_schema
+          - resource: volumes.logistics_landing_volume
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      run_as:
+        service_principal_name: ${var.pipeline_run_as_principal}
+      serverless: true
+      continuous: false
+      event_log:
+        catalog: ${var.catalog}
+        schema: ${var.monitoring_schema}
+        name: logistics_pipeline_event_log
+      libraries:
+        - file:
+            path: ../src/logistics_forecasting/lakehouse/pipeline.py
+      configuration:
+        source_path: /Volumes/${var.catalog}/${var.schema}/landing/shipment_events
+        bundle.sourcePath: /Workspace/${workspace.file_path}/src
